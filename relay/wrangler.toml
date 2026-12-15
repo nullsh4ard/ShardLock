@@ -1,0 +1,17 @@
+name = "shardlock-relay"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+
+[durable_objects]
+bindings = [
+  { name = "ROOMS", class_name = "ShardLockRoom" },
+  { name = "ACCOUNTS", class_name = "ShardLockAccount" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ShardLockRoom"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["ShardLockAccount"]

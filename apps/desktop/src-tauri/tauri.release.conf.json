@@ -1,0 +1,11 @@
+{
+  "bundle": {
+    "resources": {
+      "../../../target/release/shardlock-service.exe": "shardlock-service.exe",
+      "../../../target/release/shardlock-watchdog.exe": "shardlock-watchdog.exe",
+      "../../../target/release/shardlock-updater.exe": "shardlock-updater.exe",
+      "icons/icon.ico": "icon.ico",
+      "icons/uninstaller.ico": "uninstaller.ico"
+    }
+  }
+}

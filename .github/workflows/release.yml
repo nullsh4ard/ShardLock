@@ -1,0 +1,75 @@
+name: Release ShardLock (Windows)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check workspace & run tests
+        run: |
+          cargo check --workspace
+          cargo test --workspace
+
+      - name: Build release service, watchdog, and updater binaries
+        run: |
+          cargo build --release -p shardlock-service -p shardlock-watchdog -p shardlock-updater
+
+      - name: Generate native ShardLock icons
+        run: node scripts/generate-icons.mjs
+
+      - name: Install frontend dependencies and build UI
+        working-directory: apps/desktop
+        run: |
+          npm install
+          npm run build
+
+      - name: Build Tauri NSIS installer
+        working-directory: apps/desktop
+        run: |
+          npx tauri build --bundles nsis --config src-tauri/tauri.release.conf.json
+
+      - name: Prepare ShardLock-Setup.exe and SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist-release | Out-Null
+          $nsisExe = Get-ChildItem -Path "target/release/bundle/nsis" -Filter "*.exe" | Select-Object -First 1
+          if (-not $nsisExe) {
+            $nsisExe = Get-ChildItem -Path "apps/desktop/src-tauri/target/release/bundle/nsis" -Filter "*.exe" | Select-Object -First 1
+          }
+          if (-not $nsisExe) {
+            throw "NSIS installer executable not found"
+          }
+          Copy-Item $nsisExe.FullName "dist-release/ShardLock-Setup.exe" -Force
+          $hash = (Get-FileHash "dist-release/ShardLock-Setup.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  ShardLock-Setup.exe" | Out-File -FilePath "dist-release/SHA256SUMS.txt" -Encoding ascii
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist-release/ShardLock-Setup.exe
+            dist-release/SHA256SUMS.txt

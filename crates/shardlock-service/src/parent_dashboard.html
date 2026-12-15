@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ShardLock — Parent Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09090B;
+      --card: #121215;
+      --border: #27272A;
+      --text: #F4F4F5;
+      --muted: #A1A1AA;
+      --dim: #71717A;
+      --green: #10B981;
+      --amber: #F59E0B;
+      --red: #EF4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .container { max-width: 920px; margin: 0 auto; padding: 24px 18px 48px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+    .sub { font-size: 13px; color: var(--muted); }
+    .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: block; }
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus { border-color: var(--green); }
+    button {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, opacity 0.15s;
+    }
+    button:hover { border-color: #52525B; }
+    button.primary { background: var(--green); color: #052e16; border-color: var(--green); font-weight: 600; }
+    button.danger { border-color: rgba(239,68,68,0.45); color: var(--red); background: rgba(239,68,68,0.08); }
+    button.warn { border-color: rgba(245,158,11,0.45); color: var(--amber); background: rgba(245,158,11,0.08); }
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 7px 12px; }
+    .tab.active { background: var(--card); border-color: var(--border); color: var(--text); }
+    .badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 600; }
+    .badge.green { background: rgba(16,185,129,0.12); color: var(--green); }
+    .badge.amber { background: rgba(245,158,11,0.12); color: var(--amber); }
+    .badge.red { background: rgba(239,68,68,0.12); color: var(--red); }
+    .badge.neutral { background: #18181B; color: var(--muted); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; flex-shrink: 0; }
+    .device-pill { padding: 5px 10px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+    .device-pill.active { border-color: var(--green); background: rgba(16,185,129,0.12); color: var(--text); }
+    .list { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); overflow: hidden; }
+    .list-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .list-item:last-child { border-bottom: none; }
+    .progress-track { width: 100%; height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; margin: 14px 0 10px; }
+    .progress-fill { height: 100%; transition: width 0.35s ease; }
+    .hidden { display: none !important; }
+    .toast { position: fixed; right: 20px; bottom: 20px; background: var(--card); border: 1px solid var(--green); color: var(--text); padding: 10px 14px; border-radius: 8px; font-size: 13px; z-index: 50; }
+  </style>
+</head>
+<body>
+  <!-- Parent PIN Login Gate -->
+  <div id="gate" class="container" style="max-width:420px;padding-top:72px;">
+    <div class="card">
+      <div class="row" style="margin-bottom:14px;">
+        <svg width="34" height="34" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="#000"/><polygon points="22,28 22,19 32,11 42,19 42,28 37,28 37,21 32,17 27,21 27,28" fill="#06B6D4"/><polygon points="15,28 49,28 52,37 32,54 12,37" fill="#10B981"/><polygon points="32,34 36,39 33,47 31,47 28,39" fill="#000"/></svg>
+        <div>
+          <div class="title">ShardLock Parent Dashboard</div>
+          <div class="sub" id="gate-subtitle">Enter your parent PIN to manage limits</div>
+        </div>
+      </div>
+      <form onsubmit="unlockParentSession(event)">
+        <div id="gate-device-wrap" class="hidden" style="margin-bottom:12px;">
+          <label class="label" for="gate-device-select">Target Device on Wi-Fi</label>
+          <select id="gate-device-select" onchange="switchDevice(this.value)" style="width:100%;"></select>
+        </div>
+        <label class="label" for="gate-pin">Parent PIN</label>
+        <input id="gate-pin" type="password" inputmode="numeric" placeholder="••••" class="mono" style="width:100%;text-align:center;font-size:22px;letter-spacing:0.3em;margin-bottom:12px;" autofocus />
+        <div id="gate-err" class="sub" style="color:var(--red);margin-bottom:10px;min-height:18px;"></div>
+        <button type="submit" class="primary" style="width:100%;padding:10px;">Sign In</button>
+      </form>
+      <div class="sub" style="margin-top:14px;font-size:11px;color:var(--dim);text-align:center;">
+        Default initial PIN: <span class="mono">0000</span> • Changeable in Settings
+      </div>
+    </div>
+  </div>
+
+  <!-- Authenticated Parent Dashboard -->
+  <div id="app" class="container hidden">
+    <div class="between" style="margin-bottom:16px;">
+      <div class="row">
+        <svg width="32" height="32" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="#000"/><polygon points="22,28 22,19 32,11 42,19 42,28 37,28 37,21 32,17 27,21 27,28" fill="#06B6D4"/><polygon points="15,28 49,28 52,37 32,54 12,37" fill="#10B981"/><polygon points="32,34 36,39 33,47 31,47 28,39" fill="#000"/></svg>
+        <div>
+          <div class="title">ShardLock Parent Dashboard</div>
+          <div class="sub mono" id="lan-url">http://127.0.0.1:8443</div>
+        </div>
+      </div>
+      <div class="row">
+        <button onclick="lockDeviceNow()" class="danger">Lock Screen</button>
+        <button onclick="signOut()">Lock Dashboard</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:12px 16px;">
+      <div class="between">
+        <div class="row" style="gap:8px;">
+          <span class="dot"></span>
+          <span class="sub" style="font-size:12px;font-weight:600;color:var(--text);">Device</span>
+          <div id="device-pills" class="row" style="gap:6px;"></div>
+        </div>
+        <div class="row" style="gap:6px;">
+          <span id="peer-count-badge" class="badge neutral">1 device on Wi-Fi</span>
+          <button type="button" onclick="loadPeers(true)" style="padding:5px 10px;font-size:12px;">Refresh</button>
+          <button type="button" onclick="toggleAddPeer()" style="padding:5px 10px;font-size:12px;">+ Add PC</button>
+        </div>
+      </div>
+      <form id="add-peer-form" onsubmit="addManualPeer(event)" class="row hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+        <input id="peer-host-input" placeholder="LAN IP or .local host (e.g. 192.168.1.120)" class="mono" style="flex:1;min-width:210px;padding:7px 10px;font-size:12px;" />
+        <button type="submit" class="primary" style="padding:7px 12px;font-size:12px;">Connect</button>
+      </form>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="overview" onclick="switchTab('overview')">Overview</button>
+      <button class="tab" data-tab="limits" onclick="switchTab('limits')">Limits &amp; Bedtime</button>
+      <button class="tab" data-tab="rules" onclick="switchTab('rules')">Apps &amp; Websites</button>
+      <button class="tab" data-tab="requests" onclick="switchTab('requests')">Requests <span id="req-badge" class="mono"></span></button>
+      <button class="tab" data-tab="settings" onclick="switchTab('settings')">Settings</button>
+    </div>
+
+    <div id="update-banner" class="card hidden" style="border-color:rgba(16,185,129,0.5);background:rgba(16,185,129,0.08);">
+      <div class="between">
+        <div>
+          <div class="title" style="font-size:14px;">Update Available: <span id="upd-banner-ver" class="mono" style="color:var(--green);"></span></div>
+          <div class="sub">Automatically stops ShardLock, installs the latest version, and restarts.</div>
+        </div>
+        <button onclick="installUpdateNow()" class="primary">Install Update Now</button>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div id="tab-overview">
+      <div class="card">
+        <div class="between">
+          <div>
+            <div class="sub">Remaining Screen Time Today</div>
+            <div id="ov-remaining" class="mono" style="font-size:44px;font-weight:700;margin-top:4px;">00:00:00</div>
+          </div>
+          <div style="text-align:right;">
+            <div id="ov-status-badge" class="badge green">Active</div>
+            <div class="sub mono" id="ov-summary" style="margin-top:8px;">0m used of 2h 00m</div>
+          </div>
+        </div>
+        <div class="progress-track"><div id="ov-bar" class="progress-fill" style="width:0%;background:var(--green);"></div></div>
+        <div class="between">
+          <div class="sub" id="ov-activity">Waiting for activity...</div>
+          <div class="row">
+            <button onclick="grantBonus(15)">+15m</button>
+            <button onclick="grantBonus(30)">+30m</button>
+            <button onclick="grantBonus(60)">+1h</button>
+            <button onclick="unlockDeviceNow()" class="primary">Unlock</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="between" style="margin-bottom:12px;">
+          <div>
+            <div class="title" style="font-size:14px;">Apps Used Today</div>
+            <div class="sub">Detected automatically during active screen time</div>
+          </div>
+        </div>
+        <div id="seen-apps-list" class="list"></div>
+      </div>
+    </div>
+
+    <!-- LIMITS -->
+    <div id="tab-limits" class="hidden">
+      <div class="card">
+        <div class="title" style="margin-bottom:4px;">Daily Screen-Time Limit</div>
+        <div class="sub" style="margin-bottom:16px;">Set the allowed computer time per day and optional bedtime hours. Leave bedtime empty to disable bedtime locking.</div>
+        <div class="row" style="gap:16px;margin-bottom:16px;">
+          <div>
+            <label class="label">Hours</label>
+            <input id="lim-hours" type="number" min="0" max="24" class="mono" style="width:100px;" />
+          </div>
+          <div>
+            <label class="label">Minutes</label>
+            <input id="lim-mins" type="number" min="0" max="59" class="mono" style="width:100px;" />
+          </div>
+          <div>
+            <label class="label">Bedtime Start</label>
+            <input id="lim-bed-start" type="time" class="mono" />
+          </div>
+          <div>
+            <label class="label">Bedtime End</label>
+            <input id="lim-bed-end" type="time" class="mono" />
+          </div>
+        </div>
+        <div class="row">
+          <button onclick="saveLimits()" class="primary">Save Limits</button>
+          <button onclick="disableBedtime()">Disable Bedtime</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- APPS & WEBSITES -->
+    <div id="tab-rules" class="hidden">
+      <div class="card">
+        <div class="title" style="margin-bottom:4px;">Blocked &amp; Limited Apps</div>
+        <div class="sub" style="margin-bottom:14px;">Blocking an app terminates it automatically even if renamed.</div>
+        <div class="row" style="margin-bottom:14px;">
+          <input id="app-name" placeholder="App name (e.g. Minecraft)" style="flex:1;min-width:160px;" />
+          <input id="app-path" placeholder="Executable name or path (e.g. Minecraft.exe)" class="mono" style="flex:2;min-width:200px;" />
+          <input id="app-limit" type="number" min="1" placeholder="Min/day" class="mono" style="width:100px;" />
+          <label class="row" style="font-size:13px;"><input id="app-blocked" type="checkbox" checked /> Block</label>
+          <button onclick="addAppRule()" class="primary">Add App</button>
+        </div>
+        <div id="app-rules-list" class="list"></div>
+      </div>
+
+      <div class="card">
+        <div class="title" style="margin-bottom:4px;">Website Blocker</div>
+        <div class="sub" style="margin-bottom:14px;">Block distracting websites (e.g. tiktok.com, youtube.com).</div>
+        <div class="row" style="margin-bottom:14px;">
+          <input id="dom-name" placeholder="Domain (e.g. tiktok.com)" class="mono" style="flex:1;min-width:220px;" />
+          <button onclick="addDomainRule()" class="primary">Block Website</button>
+        </div>
+        <div id="domain-rules-list" class="list"></div>
+      </div>
+    </div>
+
+    <!-- REQUESTS -->
+    <div id="tab-requests" class="hidden">
+      <div class="card">
+        <div class="title" style="margin-bottom:12px;">Time Requests</div>
+        <div id="requests-list" class="list"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="tab-settings" class="hidden">
+      <div class="card">
+        <div class="title" style="margin-bottom:4px;">Change Parent PIN</div>
+        <div class="sub" style="margin-bottom:14px;">Choose a 4 to 12 digit numeric PIN.</div>
+        <div class="row" style="margin-bottom:12px;">
+          <input id="pin-cur" type="password" inputmode="numeric" placeholder="Current PIN" class="mono" />
+          <input id="pin-new" type="password" inputmode="numeric" placeholder="New PIN" class="mono" />
+          <input id="pin-cnf" type="password" inputmode="numeric" placeholder="Confirm New PIN" class="mono" />
+          <button onclick="changeParentPin()" class="primary">Update PIN</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="title" style="margin-bottom:4px;">Update Preferences</div>
+        <div class="sub" style="margin-bottom:14px;">Choose whether ShardLock installs updates automatically or asks before updating.</div>
+        <div class="row" style="margin-bottom:14px;">
+          <select id="update-mode-select">
+            <option value="ask">Ask before updating</option>
+            <option value="auto">Automatic updates (download &amp; install silently)</option>
+          </select>
+          <button onclick="saveUpdateMode()" class="primary">Save Preference</button>
+        </div>
+        <div class="between" style="border-top:1px solid var(--border);padding-top:14px;">
+          <div>
+            <div class="title" style="font-size:14px;">Updates &amp; About</div>
+            <div class="sub" style="margin-top:4px;">Created by NullShard • Open-Source Software (MIT)</div>
+            <div class="sub mono" id="upd-status" style="margin-top:6px;">Current version: v0.2.2</div>
+          </div>
+          <div class="row">
+            <button onclick="checkUpdates()">Check for Updates</button>
+            <button onclick="installUpdateNow()" id="btn-install-upd" class="primary hidden">Install Update Now</button>
+            <a href="https://github.com/nullsh4ard/shardlock" target="_blank" rel="noreferrer"><button type="button">GitHub</button></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    let parentPin = sessionStorage.getItem('shardlock_pin') || '';
+    let devicePins = {};
+    try {
+      devicePins = JSON.parse(sessionStorage.getItem('shardlock_pins') || '{}') || {};
+    } catch {
+      devicePins = {};
+    }
+    let discoveredPeers = [];
+    let activeDevice = null;
+    let activeBaseUrl = '';
+    let currentTab = 'overview';
+
+    function saveDevicePin(deviceId, pin, isSelf) {
+      if (deviceId) {
+        devicePins[deviceId] = pin;
+        sessionStorage.setItem('shardlock_pins', JSON.stringify(devicePins));
+      }
+      if (isSelf) {
+        sessionStorage.setItem('shardlock_pin', pin);
+      }
+    }
+
+    function updateGateSubtitle() {
+      const el = document.getElementById('gate-subtitle');
+      if (!el) return;
+      if (activeDevice && !activeDevice.isSelf) {
+        el.textContent = `Sign in to ${activeDevice.deviceName} (${activeDevice.url})`;
+      } else if (activeDevice) {
+        el.textContent = `Sign in to ${activeDevice.deviceName} (This PC)`;
+      } else {
+        el.textContent = 'Enter your parent PIN to manage limits';
+      }
+    }
+
+    async function hostApi(path, opts) {
+      const res = await fetch(path, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || `Error ${res.status}`);
+      }
+      return data;
+    }
+
+    async function loadPeers(manualRefresh) {
+      try {
+        const peers = await hostApi('/api/peers');
+        if (!Array.isArray(peers) || !peers.length) return;
+        discoveredPeers = peers;
+
+        if (!activeDevice) {
+          activeDevice = peers.find(p => p.isSelf) || peers[0];
+          activeBaseUrl = activeDevice.isSelf ? '' : activeDevice.url;
+        } else {
+          const updated = peers.find(p => p.deviceId === activeDevice.deviceId);
+          if (updated) {
+            activeDevice = updated;
+            activeBaseUrl = updated.isSelf ? '' : updated.url;
+          } else {
+            activeDevice = peers.find(p => p.isSelf) || peers[0];
+            activeBaseUrl = activeDevice.isSelf ? '' : activeDevice.url;
+          }
+        }
+
+        renderPeerSelectors();
+        updateGateSubtitle();
+        if (manualRefresh) {
+          toast(`Found ${peers.length} device${peers.length === 1 ? '' : 's'} on Wi-Fi`);
+        }
+      } catch (e) {
+        if (manualRefresh) toast(`Discovery failed: ${e.message}`, true);
+      }
+    }
+
+    function renderPeerSelectors() {
+      const countBadge = document.getElementById('peer-count-badge');
+      if (countBadge) {
+        const n = discoveredPeers.length || 1;
+        countBadge.textContent = `${n} device${n === 1 ? '' : 's'} on Wi-Fi`;
+      }
+
+      const pillsEl = document.getElementById('device-pills');
+      if (pillsEl) {
+        pillsEl.innerHTML = discoveredPeers.map(p => {
+          const isActive = activeDevice && p.deviceId === activeDevice.deviceId;
+          const label = p.isSelf ? `${esc(p.deviceName)} (This PC)` : esc(p.deviceName);
+          return `<button type="button" onclick='switchDevice(${JSON.stringify(p.deviceId)})' class="device-pill ${isActive ? 'active' : ''}">${label}</button>`;
+        }).join('');
+      }
+
+      const gateWrap = document.getElementById('gate-device-wrap');
+      const gateSel = document.getElementById('gate-device-select');
+      if (gateWrap && gateSel) {
+        if (discoveredPeers.length > 1) {
+          gateWrap.classList.remove('hidden');
+          gateSel.innerHTML = discoveredPeers.map(p => {
+            const label = p.isSelf ? `${esc(p.deviceName)} (This PC)` : `${esc(p.deviceName)} (${esc(p.url)})`;
+            return `<option value="${esc(p.deviceId)}">${label}</option>`;
+          }).join('');
+          if (activeDevice) gateSel.value = activeDevice.deviceId;
+        } else {
+          gateWrap.classList.add('hidden');
+        }
+      }
+    }
+
+    async function switchDevice(deviceId) {
+      const peer = discoveredPeers.find(p => p.deviceId === deviceId);
+      if (!peer) return;
+
+      activeDevice = peer;
+      activeBaseUrl = peer.isSelf ? '' : peer.url;
+      renderPeerSelectors();
+      updateGateSubtitle();
+
+      const appVisible = !document.getElementById('app').classList.contains('hidden');
+      const candidatePin = devicePins[peer.deviceId] || parentPin || (peer.isSelf ? (sessionStorage.getItem('shardlock_pin') || '') : '');
+
+      if (!appVisible) {
+        return;
+      }
+
+      if (candidatePin) {
+        try {
+          const res = await api('/api/pin/verify', { method: 'POST', body: JSON.stringify({ pin: candidatePin }) });
+          if (res.valid) {
+            parentPin = candidatePin;
+            saveDevicePin(peer.deviceId, candidatePin, peer.isSelf);
+            toast(`Controlling ${peer.deviceName}`);
+            refreshAll();
+            return;
+          }
+        } catch (err) {
+          toast(`Could not reach ${peer.deviceName}: ${err.message}`, true);
+          return;
+        }
+      }
+
+      parentPin = '';
+      document.getElementById('gate-err').textContent = '';
+      document.getElementById('app').classList.add('hidden');
+      document.getElementById('gate').classList.remove('hidden');
+    }
+
+    function toggleAddPeer() {
+      const form = document.getElementById('add-peer-form');
+      form.classList.toggle('hidden');
+      if (!form.classList.contains('hidden')) {
+        document.getElementById('peer-host-input').focus();
+      }
+    }
+
+    async function addManualPeer(e) {
+      e.preventDefault();
+      const input = document.getElementById('peer-host-input');
+      const host = input.value.trim();
+      if (!host) return;
+      try {
+        const peer = await hostApi('/api/peers/probe', {
+          method: 'POST',
+          body: JSON.stringify({ host })
+        });
+        input.value = '';
+        document.getElementById('add-peer-form').classList.add('hidden');
+        await loadPeers(false);
+        toast(`Added ${peer.deviceName}`);
+        await switchDevice(peer.deviceId);
+      } catch (err) {
+        toast(err.message, true);
+      }
+    }
+
+    function fmtHms(sec) {
+      sec = Math.max(0, Math.floor(sec || 0));
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function fmtShort(sec) {
+      const m = Math.floor((sec || 0) / 60);
+      if (m < 60) return `${m}m`;
+      return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function toast(msg, isErr) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.borderColor = isErr ? 'var(--red)' : 'var(--green)';
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    async function api(path, opts) {
+      const res = await fetch(`${activeBaseUrl}${path}`, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 401) signOut();
+        throw new Error(data.message || `Error ${res.status}`);
+      }
+      return data;
+    }
+
+    async function unlockParentSession(e) {
+      e.preventDefault();
+      const pin = document.getElementById('gate-pin').value.trim();
+      const errEl = document.getElementById('gate-err');
+      errEl.textContent = '';
+      if (!pin) return;
+      try {
+        const res = await api('/api/pin/verify', { method: 'POST', body: JSON.stringify({ pin }) });
+        if (res.valid) {
+          parentPin = pin;
+          const devId = activeDevice ? activeDevice.deviceId : 'self';
+          const isSelf = activeDevice ? activeDevice.isSelf : true;
+          saveDevicePin(devId, pin, isSelf);
+          document.getElementById('gate-pin').value = '';
+          showApp();
+        } else if (res.lockedUntilSecs) {
+          errEl.textContent = `Too many attempts. Locked for ${res.lockedUntilSecs}s.`;
+        } else {
+          errEl.textContent = `Incorrect PIN. ${res.remainingAttempts} attempts remaining.`;
+        }
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    }
+
+    function signOut() {
+      parentPin = '';
+      if (activeDevice) {
+        delete devicePins[activeDevice.deviceId];
+        sessionStorage.setItem('shardlock_pins', JSON.stringify(devicePins));
+      }
+      if (!activeDevice || activeDevice.isSelf) {
+        sessionStorage.removeItem('shardlock_pin');
+      }
+      updateGateSubtitle();
+      document.getElementById('app').classList.add('hidden');
+      document.getElementById('gate').classList.remove('hidden');
+    }
+
+    function showApp() {
+      document.getElementById('gate').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      refreshAll();
+    }
+
+    function switchTab(name) {
+      currentTab = name;
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      ['overview','limits','rules','requests','settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== name);
+      });
+    }
+
+    async function refreshAll() {
+      if (!parentPin) return;
+      const targetBase = activeBaseUrl;
+      try {
+        const [dash, lim, seen, apps, doms, reqs] = await Promise.all([
+          api('/api/dashboard'),
+          api('/api/limits'),
+          api('/api/apps/seen'),
+          api('/api/rules/apps'),
+          api('/api/rules/domains'),
+          api('/api/requests'),
+        ]);
+        if (targetBase !== activeBaseUrl) return;
+        renderOverview(dash, seen);
+        renderLimits(lim);
+        renderRules(apps, doms);
+        renderRequests(reqs);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderOverview(dash, seen) {
+      const devUrl = activeDevice && !activeDevice.isSelf
+        ? activeDevice.url
+        : (dash.localUrls && dash.localUrls.length ? dash.localUrls[0] : 'http://127.0.0.1:8443');
+      const devLabel = activeDevice ? `${activeDevice.deviceName} • ${devUrl}` : devUrl;
+      document.getElementById('lan-url').textContent = devLabel;
+      const modeSel = document.getElementById('update-mode-select');
+      if (modeSel && document.activeElement !== modeSel && dash.updateMode) {
+        modeSel.value = dash.updateMode;
+      }
+      const updBanner = document.getElementById('update-banner');
+      const updBtn = document.getElementById('btn-install-upd');
+      if (dash.updateInfo && dash.updateInfo.updateAvailable) {
+        document.getElementById('upd-banner-ver').textContent = `v${dash.updateInfo.latestVersion}`;
+        document.getElementById('upd-status').textContent =
+          `Update available: v${dash.updateInfo.latestVersion} (current: v${dash.version})`;
+        updBanner.classList.remove('hidden');
+        updBtn.classList.remove('hidden');
+      } else {
+        updBanner.classList.add('hidden');
+        updBtn.classList.add('hidden');
+      }
+      const rem = document.getElementById('ov-remaining');
+      rem.textContent = fmtHms(dash.remainingSeconds);
+      const total = dash.dailyLimitSeconds + dash.bonusSecondsToday;
+      const pct = total > 0 ? Math.min(100, Math.round((dash.usedSecondsToday / total) * 100)) : 0;
+      const color = dash.isLocked ? 'var(--red)' : pct >= 80 ? 'var(--amber)' : 'var(--green)';
+      rem.style.color = color;
+      const bar = document.getElementById('ov-bar');
+      bar.style.width = `${pct}%`;
+      bar.style.background = color;
+
+      const badge = document.getElementById('ov-status-badge');
+      badge.className = `badge ${dash.isLocked ? 'red' : 'green'}`;
+      badge.textContent = dash.isLocked ? `Locked (${dash.lockReason || 'limit'})` : 'Active';
+
+      document.getElementById('ov-summary').textContent =
+        `${fmtHms(dash.usedSecondsToday)} used of ${fmtHms(total)}`;
+
+      const aw = dash.activeWindow || {};
+      document.getElementById('ov-activity').textContent = aw.isCounting
+        ? `Counting time: ${aw.processName} — ${aw.windowTitle || 'Active'}`
+        : `Paused (${aw.reason || 'idle'}): ${aw.processName || 'Desktop'}`;
+
+      const seenList = document.getElementById('seen-apps-list');
+      if (!seen.length) {
+        seenList.innerHTML = `<div class="list-item sub">No active app usage recorded yet today.</div>`;
+      } else {
+        seenList.innerHTML = seen.map(a => `
+          <div class="list-item">
+            <div>
+              <div style="font-size:13px;font-weight:600;">${esc(a.displayName)}</div>
+              <div class="sub mono" style="font-size:11px;">${esc(a.processName)}</div>
+            </div>
+            <div class="row">
+              <span class="mono" style="font-size:12px;color:var(--muted);">${fmtHms(a.usedSecondsToday)}</span>
+              <button onclick='quickBlockApp(${JSON.stringify(a.displayName)}, ${JSON.stringify(a.executablePath)}, ${JSON.stringify(a.originalFilename)}, ${JSON.stringify(a.sha256)})' class="danger" style="padding:5px 10px;font-size:12px;">Block</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderLimits(lim) {
+      if (document.activeElement && document.activeElement.id.startsWith('lim-')) return;
+      document.getElementById('lim-hours').value = Math.floor((lim.dailyLimitMinutes || 0) / 60);
+      document.getElementById('lim-mins').value = (lim.dailyLimitMinutes || 0) % 60;
+      document.getElementById('lim-bed-start').value = lim.bedtimeStart || '';
+      document.getElementById('lim-bed-end').value = lim.bedtimeEnd || '';
+    }
+
+    function renderRules(apps, doms) {
+      const appList = document.getElementById('app-rules-list');
+      appList.innerHTML = apps.length ? apps.map(r => `
+        <div class="list-item">
+          <div>
+            <div class="row">
+              <strong style="font-size:13px;">${esc(r.displayName)}</strong>
+              ${r.blocked ? '<span class="badge red">Blocked</span>' : `<span class="badge green">${r.dailyLimitMinutes}m/day</span>`}
+            </div>
+            <div class="sub mono" style="font-size:11px;margin-top:3px;">${esc(r.executablePath)}</div>
+          </div>
+          <button onclick="deleteAppRule(${r.id})" class="danger" style="padding:5px 10px;font-size:12px;">Remove</button>
+        </div>
+      `).join('') : '<div class="list-item sub">No app rules configured.</div>';
+
+      const domList = document.getElementById('domain-rules-list');
+      domList.innerHTML = doms.length ? doms.map(d => `
+        <div class="list-item">
+          <div class="row">
+            <span class="mono" style="font-size:13px;">${esc(d.domain)}</span>
+            <span class="badge red">Blocked</span>
+          </div>
+          <button onclick="deleteDomainRule(${d.id})" class="danger" style="padding:5px 10px;font-size:12px;">Unblock</button>
+        </div>
+      `).join('') : '<div class="list-item sub">No websites blocked.</div>';
+    }
+
+    function renderRequests(reqs) {
+      const pending = reqs.filter(r => r.status === 'pending').length;
+      document.getElementById('req-badge').textContent = pending ? `(${pending})` : '';
+      const list = document.getElementById('requests-list');
+      list.innerHTML = reqs.length ? reqs.map(r => `
+        <div class="list-item">
+          <div>
+            <div class="row">
+              <span class="badge ${r.status === 'pending' ? 'amber' : r.status === 'approved' ? 'green' : 'red'}">${esc(r.status.toUpperCase())}</span>
+              <strong class="mono">+${r.requestedMinutes}m</strong>
+            </div>
+            <div style="font-size:13px;margin-top:4px;">${esc(r.reason)}</div>
+          </div>
+          ${r.status === 'pending' ? `
+            <div class="row">
+              <button onclick="resolveReq(${r.id}, false)" class="danger">Deny</button>
+              <button onclick="resolveReq(${r.id}, true)" class="primary">Approve</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('') : '<div class="list-item sub">No time requests yet.</div>';
+    }
+
+    async function grantBonus(minutes) {
+      try {
+        await api('/api/bonus', { method: 'POST', body: JSON.stringify({ pin: parentPin, minutes }) });
+        toast(`Granted +${minutes} minutes`);
+        refreshAll();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function lockDeviceNow() {
+      try {
+        await api('/api/lock', { method: 'POST', body: JSON.stringify({ pin: parentPin }) });
+        toast('Screen locked');
+        refreshAll();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function unlockDeviceNow() {
+      try {
+        await api('/api/unlock', { method: 'POST', body: JSON.stringify({ pin: parentPin }) });
+        toast('Unlocked (+15m)');
+        refreshAll();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function saveLimits() {
+      const h = parseInt(document.getElementById('lim-hours').value || '0', 10);
+      const m = parseInt(document.getElementById('lim-mins').value || '0', 10);
+      const dailyLimitMinutes = Math.max(0, h * 60 + m);
+      const bedtimeStart = document.getElementById('lim-bed-start').value || null;
+      const bedtimeEnd = document.getElementById('lim-bed-end').value || null;
+      try {
+        await api('/api/limits', {
+          method: 'POST',
+          body: JSON.stringify({
+            pin: parentPin,
+            config: {
+              dailyLimitMinutes,
+              bonusMinutesToday: 0,
+              bedtimeStart,
+              bedtimeEnd,
+              idleThresholdSecs: 60,
+              audioPeakThreshold: 0.001
+            }
+          })
+        });
+        toast('Limits saved');
+        refreshAll();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    function disableBedtime() {
+      document.getElementById('lim-bed-start').value = '';
+      document.getElementById('lim-bed-end').value = '';
+      saveLimits();
+    }
+
+    async function quickBlockApp(displayName, executablePath, originalFilename, sha256) {
+      try {
+        await api('/api/rules/apps', {
+          method: 'POST',
+          body: JSON.stringify({
+            pin: parentPin,
+            rule: { displayName, executablePath, originalFilename, sha256, productName: displayName, dailyLimitMinutes: null, blocked: true }
+          })
+        });
+        toast(`${displayName} blocked`);
+        refreshAll();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function addAppRule() {
+      const displayName = document.getElementById('app-name').value.trim();
+      const executablePath = document.getElementById('app-path').value.trim();
+      const blocked = document.getElementById('app-blocked').checked;
+      const limitVal = parseInt(document.getElementById('app-limit').value || '0', 10);
+      if (!displayName || !executablePath) return toast('Enter app name and executable', true);
+      try {
+        await api('/api/rules/apps', {
+          method: 'POST',
+          body: JSON.stringify({
+            pin: parentPin,
+            rule: {
+              displayName,
+              executablePath,
+              dailyLimitMinutes: blocked ? null : (limitVal || 30),
+              blocked
+            }
+          })
+        });
+        document.getElementById('app-name').value = '';
+        document.getElementById('app-path').value = '';
+        toast('App rule added');
+        refreshAll();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function deleteAppRule(id) {
+      try {
+        await api(`/api/rules/apps/${id}`, { method: 'DELETE', body: JSON.stringify({ pin: parentPin }) });
+        toast('App rule removed');
+        refreshAll();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function addDomainRule() {
+      const domain = document.getElementById('dom-name').value.trim();
+      if (!domain) return;
+      try {
+        await api('/api/rules/domains', {
+          method: 'POST',
+          body: JSON.stringify({ pin: parentPin, rule: { domain, dailyLimitMinutes: null, blocked: true } })
+        });
+        document.getElementById('dom-name').value = '';
+        toast(`Blocked ${domain}`);
+        refreshAll();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function deleteDomainRule(id) {
+      try {
+        await api(`/api/rules/domains/${id}`, { method: 'DELETE', body: JSON.stringify({ pin: parentPin }) });
+        toast('Website unblocked');
+        refreshAll();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function resolveReq(id, approve) {
+      try {
+        await api(`/api/requests/${id}/resolve`, {
+          method: 'POST',
+          body: JSON.stringify({ pin: parentPin, approve })
+        });
+        toast(approve ? 'Request approved' : 'Request denied');
+        refreshAll();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function changeParentPin() {
+      const currentPin = document.getElementById('pin-cur').value.trim();
+      const newPin = document.getElementById('pin-new').value.trim();
+      const cnf = document.getElementById('pin-cnf').value.trim();
+      if (!/^\d{4,12}$/.test(newPin)) return toast('PIN must be 4 to 12 digits', true);
+      if (newPin !== cnf) return toast('PIN confirmation does not match', true);
+      try {
+        await api('/api/pin/change', {
+          method: 'POST',
+          body: JSON.stringify({ currentPin, newPin })
+        });
+        parentPin = newPin;
+        const devId = activeDevice ? activeDevice.deviceId : 'self';
+        const isSelf = activeDevice ? activeDevice.isSelf : true;
+        saveDevicePin(devId, newPin, isSelf);
+        document.getElementById('pin-cur').value = '';
+        document.getElementById('pin-new').value = '';
+        document.getElementById('pin-cnf').value = '';
+        toast('Parent PIN updated');
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function saveUpdateMode() {
+      const mode = document.getElementById('update-mode-select').value;
+      try {
+        await api('/api/updates/mode', {
+          method: 'POST',
+          body: JSON.stringify({ pin: parentPin, mode })
+        });
+        toast(mode === 'auto' ? 'Automatic updates enabled' : 'Ask before updating enabled');
+        refreshAll();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function checkUpdates() {
+      const status = document.getElementById('upd-status');
+      status.textContent = 'Checking GitHub Releases...';
+      try {
+        const res = await api('/api/updates/check', { method: 'POST', body: '{}' });
+        if (res.updateAvailable) {
+          status.textContent = `Update available: v${res.latestVersion} (current: v${res.currentVersion})`;
+          document.getElementById('btn-install-upd').classList.remove('hidden');
+        } else {
+          status.textContent = `Up to date: v${res.latestVersion}`;
+        }
+        refreshAll();
+      } catch (e) {
+        status.textContent = `Update check failed: ${e.message}`;
+      }
+    }
+
+    async function installUpdateNow() {
+      try {
+        toast('Starting ShardLock Updater...');
+        await api('/api/updates/install', {
+          method: 'POST',
+          body: JSON.stringify({ pin: parentPin, silent: false })
+        });
+      } catch (e) { toast(e.message, true); }
+    }
+
+    loadPeers(false);
+    if (parentPin) {
+      api('/api/pin/verify', { method: 'POST', body: JSON.stringify({ pin: parentPin }) })
+        .then(r => { if (r.valid) showApp(); else signOut(); })
+        .catch(() => signOut());
+    }
+    setInterval(() => { loadPeers(false); }, 5000);
+    setInterval(() => { if (parentPin) refreshAll(); }, 1000);
+  </script>
+</body>
+</html>

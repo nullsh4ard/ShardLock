@@ -1,0 +1,32 @@
+# Local AI memory, instructions, and release artifacts (never publish to GitHub)
+PROJECT_STATE.md
+AI_CHANGELOG.md
+GEMINI.md
+.antigravity/
+dist-release/
+
+# Rust / Cargo
+target/
+**/*.rs.bk
+*.pdb
+
+# Node / Vite / Tauri / Relay
+node_modules/
+apps/desktop/dist/
+web-remote/dist/
+.wrangler/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+
+# Databases and local runtime artifacts
+*.db
+*.db-wal
+*.db-shm
+config.dat
+.env
+.env.*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp

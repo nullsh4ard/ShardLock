@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShardLock</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html, body, #root {
+        margin: 0;
+        height: 100%;
+        background: #09090B;
+        color: #F4F4F5;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      @keyframes sl-spin {
+        to { transform: rotate(360deg); }
+      }
+      .sl-boot-wrap {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        background: #09090B;
+      }
+      .sl-boot-ring {
+        width: 24px;
+        height: 24px;
+        border: 2px solid #27272A;
+        border-top-color: #10B981;
+        border-radius: 9999px;
+        animation: sl-spin 0.8s linear infinite;
+      }
+    </style>
+  </head>
+  <body class="bg-[#09090B] text-zinc-100 antialiased selection:bg-[#10B981]/20 selection:text-[#10B981]">
+    <div id="root">
+      <div class="sl-boot-wrap">
+        <svg width="72" height="72" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="64" height="64" rx="12" fill="#000000" />
+          <polygon points="22,28 22,19 32,11 42,19 42,28 37,28 37,21 32,17 27,21 27,28" fill="#06B6D4" />
+          <polygon points="15,28 49,28 52,37 32,54 12,37" fill="#10B981" />
+          <polygon points="32,34 36,39 33,47 31,47 28,39" fill="#000000" />
+        </svg>
+        <div class="sl-boot-ring"></div>
+        <div style="font-size:13px;color:#A1A1AA;font-weight:500;">Starting ShardLock...</div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "ShardLock Remote",
+  "short_name": "ShardLock",
+  "description": "End-to-end encrypted mobile parent dashboard for ShardLock",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
